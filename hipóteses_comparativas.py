@@ -79,7 +79,7 @@ print(f"H1: Há diferença significativa nos preços por nível de criminalidade
 df['CRIM_quartil'] = pd.qcut(df['CRIM'], q=4, labels=['Baixa', 'Média-Baixa', 'Média-Alta', 'Alta'])
 
 print(f"\nAnálise por quartis de criminalidade (CRIM):")
-analise_crime = df.groupby('CRIM_quartil')[target].agg(['count', 'mean', 'median', 'std']).round(2)
+analise_crime = df.groupby('CRIM_quartil', observed=True)[target].agg(['count', 'mean', 'median', 'std']).round(2)
 print(analise_crime)
 
 # Comparar quartil mais baixo vs mais alto
@@ -131,7 +131,7 @@ print(f"  Resultado: {'Correlação significativa' if p_corr_quartos < 0.05 else
 
 # Criar categorias de quartos
 df['RM_categoria'] = pd.cut(df['RM'], bins=3, labels=['Poucos quartos', 'Quartos moderados', 'Muitos quartos'])
-analise_quartos = df.groupby('RM_categoria')[target].agg(['count', 'mean', 'median', 'std']).round(2)
+analise_quartos = df.groupby('RM_categoria', observed=True)[target].agg(['count', 'mean', 'median', 'std']).round(2)
 print(f"\nAnálise por categoria de quartos:")
 print(analise_quartos)
 
@@ -232,7 +232,9 @@ plt.legend()
 
 # Gráfico 6: Correlações top
 plt.subplot(2, 3, 6)
-correlacoes_top = df.corr()[target].abs().sort_values(ascending=False)[1:6]  # Top 5
+# Selecionar apenas colunas numéricas para correlação
+df_numerico = df.select_dtypes(include=[np.number])
+correlacoes_top = df_numerico.corr()[target].abs().sort_values(ascending=False)[1:6]  # Top 5
 correlacoes_top.plot(kind='bar', color='orange')
 plt.title('Top 5 Correlações com Preços')
 plt.ylabel('Correlação Absoluta')
